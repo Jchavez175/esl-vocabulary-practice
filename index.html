@@ -5,92 +5,600 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESL Vocabulary Practice</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#172033}
-.wrap{max-width:760px;margin:auto;padding:18px}.card{background:white;border-radius:24px;padding:28px;box-shadow:0 5px 22px #0001}
-h1{text-align:center;font-size:32px}.subtitle{text-align:center;color:#566070}
-textarea{width:100%;min-height:170px;font-size:18px;padding:14px;border:2px solid #ccd5e1;border-radius:12px}
-button{border:0;border-radius:14px;padding:14px 20px;font-size:19px;font-weight:700;cursor:pointer;margin:6px}
-.primary{background:#dcecff}.green{background:#ddf5e4}.purple{background:#eee1ff}.gray{background:#edf0f4}
-.controls{text-align:center}.picture{text-align:center;font-size:110px;margin:8px}.word{text-align:center;font-size:58px;font-weight:800}
-.progress{text-align:center;font-weight:700;color:#5b6573;margin:12px}.status{text-align:center;min-height:34px;font-size:20px;font-weight:700;margin:14px}
-.score{text-align:center;font-size:18px}.hidden{display:none}.tip{text-align:center;font-size:14px;color:#697586;margin-top:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fb;color:#172033}
+.wrap{max-width:760px;margin:auto;padding:18px}
+.card{background:white;border-radius:24px;padding:28px;box-shadow:0 5px 22px #0001}
+h1{text-align:center;font-size:32px}
+.subtitle{text-align:center;color:#566070}
+label{display:block;font-weight:700;margin:14px 0 6px}
+select,input,textarea{
+  width:100%;font-size:18px;padding:12px;
+  border:2px solid #ccd5e1;border-radius:12px
+}
+textarea{min-height:170px}
+button{
+  border:0;border-radius:14px;padding:14px 20px;
+  font-size:18px;font-weight:700;cursor:pointer;margin:6px
+}
+.primary{background:#dcecff}
+.green{background:#ddf5e4}
+.purple{background:#eee1ff}
+.gray{background:#edf0f4}
+.red{background:#ffe1e1}
+.controls{text-align:center}
+.picture{text-align:center;font-size:110px;margin:8px}
+.word{text-align:center;font-size:58px;font-weight:800}
+.progress{text-align:center;font-weight:700;color:#5b6573;margin:12px}
+.status{text-align:center;min-height:34px;font-size:20px;font-weight:700;margin:14px}
+.score{text-align:center;font-size:18px}
+.hidden{display:none}
+.tip{text-align:center;font-size:14px;color:#697586;margin-top:18px}
+.lessonRow{display:flex;gap:8px;align-items:center}
+.lessonRow select{flex:1}
+.small{font-size:14px;padding:10px 14px}
 </style>
 </head>
+
 <body>
-<div class="wrap"><div class="card">
+<div class="wrap">
+<div class="card">
+
 <h1>🎤 ESL Vocabulary Practice</h1>
 
 <div id="setup">
-<p class="subtitle"><b>Teacher Setup:</b> Enter one word per line. You can add an emoji after each word.</p>
-<textarea id="wordInput">music 🎵
-math ➕
-writing ✏️
-reading 📚
-recess 🛝
-art 🎨</textarea>
-<div class="controls">
-<button class="green" onclick="makeActivity()">Create Student Activity</button>
-</div>
-<p class="tip">After creating the activity, click <b>Copy Student Link</b>. Students do not need a login.</p>
+
+<p class="subtitle">
+<b>Teacher Setup:</b> Create and save vocabulary lessons.
+</p>
+
+<label for="lessonSelect">📚 Choose a Lesson</label>
+
+<div class="lessonRow">
+<select id="lessonSelect" onchange="loadLesson()"></select>
+<button class="purple small" onclick="newLesson()">➕ New Lesson</button>
 </div>
 
+<label for="lessonName">Lesson Name</label>
+<input id="lessonName" type="text" placeholder="Example: Lesson 1">
+
+<label for="wordInput">Vocabulary Words</label>
+
+<textarea id="wordInput"></textarea>
+
+<div class="controls">
+<button class="green" onclick="saveLesson()">💾 Save Lesson</button>
+<button class="primary" onclick="makeActivity()">🎤 Create Student Activity</button>
+</div>
+
+<div class="controls">
+<button class="red small" onclick="deleteLesson()">🗑️ Delete This Lesson</button>
+</div>
+
+<p class="tip">
+Enter one word per line. You can add an emoji after each word.
+<br><br>
+Example:
+<br>
+teacher 👩‍🏫
+<br>
+student 🧑‍🎓
+<br>
+boy 👦
+<br>
+girl 👧
+</p>
+
+</div>
+
+
 <div id="practice" class="hidden">
+
 <div class="progress" id="progress"></div>
+
 <div class="picture" id="picture"></div>
+
 <div class="word" id="word"></div>
+
 <div class="controls">
 <button class="primary" onclick="listen()">🔊 Listen</button>
 <button class="green" onclick="speak()">🎤 Say the word</button>
 </div>
-<div class="status" id="status">Listen first, then say the word.</div>
+
+<div class="status" id="status">
+Listen first, then say the word.
+</div>
+
 <div class="score" id="score"></div>
+
 <div class="controls">
 <button class="purple" onclick="nextWord()">➡️ Next</button>
 <button class="primary" onclick="copyLink()">🔗 Copy Student Link</button>
 <button class="gray" onclick="showSetup()">⚙️ Teacher Setup</button>
 </div>
-<p class="tip">Chrome works best. Choose <b>Allow</b> if Chrome asks for microphone access.</p>
+
+<p class="tip">
+Chrome works best. Choose <b>Allow</b> if Chrome asks for microphone access.
+</p>
+
 </div>
-</div></div>
+
+</div>
+</div>
+
 
 <script>
-const defaults=[["music","🎵"],["math","➕"],["writing","✏️"],["reading","📚"],["recess","🛝"],["art","🎨"]];
-let words=[],i=0,correct=0;
+
+const STORAGE_KEY="eslVocabularyLessons";
+
+const defaultLessons={
+  "Lesson 1":[
+    ["music","🎵"],
+    ["math","➕"],
+    ["writing","✏️"],
+    ["reading","📚"],
+    ["recess","🛝"],
+    ["art","🎨"]
+  ]
+};
+
+let lessons={};
+let words=[];
+let i=0;
+let correct=0;
+
+
+/* ---------- LESSON STORAGE ---------- */
+
+function loadLessons(){
+
+  let saved=localStorage.getItem(STORAGE_KEY);
+
+  if(saved){
+    try{
+      lessons=JSON.parse(saved);
+    }catch(e){
+      lessons=defaultLessons;
+    }
+  }else{
+    lessons=defaultLessons;
+    saveLessons();
+  }
+
+  populateLessons();
+
+}
+
+
+function saveLessons(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(lessons));
+}
+
+
+function populateLessons(){
+
+  const select=document.getElementById("lessonSelect");
+
+  select.innerHTML="";
+
+  Object.keys(lessons).forEach(name=>{
+
+    let option=document.createElement("option");
+
+    option.value=name;
+    option.textContent=name;
+
+    select.appendChild(option);
+
+  });
+
+  if(select.options.length>0){
+    select.selectedIndex=0;
+    loadLesson();
+  }
+
+}
+
+
+function loadLesson(){
+
+  const name=document.getElementById("lessonSelect").value;
+
+  if(!name || !lessons[name]) return;
+
+  document.getElementById("lessonName").value=name;
+
+  document.getElementById("wordInput").value=
+    lessons[name].map(x=>x.join(" ")).join("\n");
+
+}
+
+
+function newLesson(){
+
+  let number=Object.keys(lessons).length+1;
+
+  let name="Lesson "+number;
+
+  while(lessons[name]){
+    number++;
+    name="Lesson "+number;
+  }
+
+  lessons[name]=[];
+
+  saveLessons();
+
+  populateLessons();
+
+  document.getElementById("lessonSelect").value=name;
+
+  document.getElementById("lessonName").value=name;
+
+  document.getElementById("wordInput").value="";
+
+}
+
+
+function saveLesson(){
+
+  let name=document.getElementById("lessonName").value.trim();
+
+  if(!name){
+    alert("Please enter a lesson name.");
+    return;
+  }
+
+  let parsed=parseInput();
+
+  if(!parsed.length){
+    alert("Please enter at least one vocabulary word.");
+    return;
+  }
+
+  lessons[name]=parsed;
+
+  saveLessons();
+
+  populateLessons();
+
+  document.getElementById("lessonSelect").value=name;
+
+  alert("✅ "+name+" has been saved!");
+
+}
+
+
+function deleteLesson(){
+
+  const name=document.getElementById("lessonSelect").value;
+
+  if(!name) return;
+
+  if(!confirm("Delete "+name+"? This cannot be undone.")) return;
+
+  delete lessons[name];
+
+  saveLessons();
+
+  populateLessons();
+
+}
+
+
+/* ---------- WORD LIST ---------- */
 
 function parseInput(){
-  return document.getElementById("wordInput").value.split(/\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
-    let parts=line.split(/\s+/), last=parts[parts.length-1];
-    let emoji=/[^\u0000-\u007F]/.test(last)?last:"📖";
-    let word=emoji!=="📖"?parts.slice(0,-1).join(" "):line;
-    return [word,emoji];
-  });
+
+  return document
+    .getElementById("wordInput")
+    .value
+    .split(/\n/)
+    .map(x=>x.trim())
+    .filter(Boolean)
+    .map(line=>{
+
+      let parts=line.split(/\s+/);
+      let last=parts[parts.length-1];
+
+      let emoji=/[^\u0000-\u007F]/.test(last)
+        ?last
+        :"📖";
+
+      let word=emoji!=="📖"
+        ?parts.slice(0,-1).join(" ")
+        :line;
+
+      return [word,emoji];
+
+    });
+
 }
-function enc(s){return btoa(unescape(encodeURIComponent(JSON.stringify(s))))}
-function dec(s){try{return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}}
+
+
+/* ---------- STUDENT ACTIVITY ---------- */
+
+function enc(s){
+
+  return btoa(
+    unescape(
+      encodeURIComponent(
+        JSON.stringify(s)
+      )
+    )
+  );
+
+}
+
+
+function dec(s){
+
+  try{
+
+    return JSON.parse(
+      decodeURIComponent(
+        escape(
+          atob(s)
+        )
+      )
+    );
+
+  }catch(e){
+
+    return null;
+
+  }
+
+}
+
+
 function makeActivity(){
-  words=parseInput(); if(!words.length){alert("Please enter at least one word.");return}
-  i=0;correct=0; location.hash="words="+encodeURIComponent(enc(words)); showPractice(); render();
+
+  words=parseInput();
+
+  if(!words.length){
+
+    alert("Please enter at least one word.");
+
+    return;
+
+  }
+
+  i=0;
+  correct=0;
+
+  location.hash=
+    "words="+
+    encodeURIComponent(
+      enc(words)
+    );
+
+  showPractice();
+
+  render();
+
 }
-function showPractice(){document.getElementById("setup").classList.add("hidden");document.getElementById("practice").classList.remove("hidden")}
-function showSetup(){document.getElementById("practice").classList.add("hidden");document.getElementById("setup").classList.remove("hidden")}
-function render(){document.getElementById("word").textContent=words[i][0];document.getElementById("picture").textContent=words[i][1];document.getElementById("progress").textContent=`Word ${i+1} of ${words.length}`;document.getElementById("status").textContent="Listen first, then say the word.";document.getElementById("score").textContent=`⭐ ${correct} correct`}
-function listen(){let u=new SpeechSynthesisUtterance(words[i][0]);u.lang="en-US";u.rate=.78;speechSynthesis.cancel();speechSynthesis.speak(u)}
-function norm(s){return s.toLowerCase().replace(/[^a-z0-9\s'-]/g,"").replace(/\s+/g," ").trim()}
-function sim(a,b){a=norm(a);b=norm(b);if(a===b)return 1;if(!a||!b)return 0;if(a.includes(b)||b.includes(a))return .92;return 0}
+
+
+function showPractice(){
+
+  document
+    .getElementById("setup")
+    .classList.add("hidden");
+
+  document
+    .getElementById("practice")
+    .classList.remove("hidden");
+
+}
+
+
+function showSetup(){
+
+  document
+    .getElementById("practice")
+    .classList.add("hidden");
+
+  document
+    .getElementById("setup")
+    .classList.remove("hidden");
+
+}
+
+
+function render(){
+
+  document.getElementById("word").textContent=words[i][0];
+
+  document.getElementById("picture").textContent=words[i][1];
+
+  document.getElementById("progress").textContent=
+    `Word ${i+1} of ${words.length}`;
+
+  document.getElementById("status").textContent=
+    "Listen first, then say the word.";
+
+  document.getElementById("score").textContent=
+    `⭐ ${correct} correct`;
+
+}
+
+
+/* ---------- LISTEN ---------- */
+
+function listen(){
+
+  let u=new SpeechSynthesisUtterance(words[i][0]);
+
+  u.lang="en-US";
+  u.rate=.78;
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+
+}
+
+
+/* ---------- SPEECH ---------- */
+
+function norm(s){
+
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9\s'-]/g,"")
+    .replace(/\s+/g," ")
+    .trim();
+
+}
+
+
+function sim(a,b){
+
+  a=norm(a);
+  b=norm(b);
+
+  if(a===b)return 1;
+
+  if(!a||!b)return 0;
+
+  if(a.includes(b)||b.includes(a))return .92;
+
+  return 0;
+
+}
+
+
 function speak(){
-  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){document.getElementById("status").textContent="⚠️ Speech recognition is not supported here. Try Google Chrome.";return}
-  let r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;document.getElementById("status").textContent="🎤 Listening...";
-  r.onresult=e=>{let target=words[i][0],heard=[...e.results[0]].map(x=>x.transcript),best=Math.max(...heard.map(x=>sim(x,target)));
-    if(best>=.75){correct++;document.getElementById("status").textContent="✅ Great job! I heard the word."}
-    else document.getElementById("status").textContent=`🔄 Try again. I heard “${e.results[0][0].transcript}.”`;
-    document.getElementById("score").textContent=`⭐ ${correct} correct`;
+
+  let SR=
+    window.SpeechRecognition||
+    window.webkitSpeechRecognition;
+
+  if(!SR){
+
+    document.getElementById("status").textContent=
+      "⚠️ Speech recognition is not supported here. Try Google Chrome.";
+
+    return;
+
+  }
+
+  let r=new SR();
+
+  r.lang="en-US";
+  r.interimResults=false;
+  r.maxAlternatives=5;
+
+  document.getElementById("status").textContent=
+    "🎤 Listening...";
+
+  r.onresult=e=>{
+
+    let target=words[i][0];
+
+    let heard=
+      [...e.results[0]]
+      .map(x=>x.transcript);
+
+    let best=
+      Math.max(
+        ...heard.map(x=>sim(x,target))
+      );
+
+    if(best>=.75){
+
+      correct++;
+
+      document.getElementById("status").textContent=
+        "✅ Great job! I heard the word.";
+
+    }else{
+
+      document.getElementById("status").textContent=
+        `🔄 Try again. I heard “${e.results[0][0].transcript}.”`;
+
+    }
+
+    document.getElementById("score").textContent=
+      `⭐ ${correct} correct`;
+
   };
-  r.onerror=()=>document.getElementById("status").textContent="🔄 I couldn't hear that clearly. Try again.";
+
+  r.onerror=()=>{
+
+    document.getElementById("status").textContent=
+      "🔄 I couldn't hear that clearly. Try again.";
+
+  };
+
   r.start();
+
 }
-function nextWord(){if(i<words.length-1){i++;render()}else document.getElementById("status").textContent=`🎉 You finished all ${words.length} words! Great work!`}
-function copyLink(){navigator.clipboard.writeText(location.href).then(()=>alert("Student link copied!")).catch(()=>prompt("Copy this student link:",location.href))}
-window.addEventListener("load",()=>{let m=location.hash.match(/words=([^&]+)/),d=m&&dec(decodeURIComponent(m[1]));if(Array.isArray(d)&&d.length){words=d;showPractice();render()}});
+
+
+/* ---------- NEXT WORD ---------- */
+
+function nextWord(){
+
+  if(i<words.length-1){
+
+    i++;
+    render();
+
+  }else{
+
+    document.getElementById("status").textContent=
+      `🎉 You finished all ${words.length} words! Great work!`;
+
+  }
+
+}
+
+
+/* ---------- COPY LINK ---------- */
+
+function copyLink(){
+
+  navigator.clipboard
+    .writeText(location.href)
+    .then(()=>alert("Student link copied!"))
+    .catch(()=>
+      prompt(
+        "Copy this student link:",
+        location.href
+      )
+    );
+
+}
+
+
+/* ---------- LOAD STUDENT LINK ---------- */
+
+window.addEventListener("load",()=>{
+
+  loadLessons();
+
+  let m=
+    location.hash.match(/words=([^&]+)/);
+
+  let d=
+    m&&dec(
+      decodeURIComponent(m[1])
+    );
+
+  if(Array.isArray(d)&&d.length){
+
+    words=d;
+
+    showPractice();
+
+    render();
+
+  }
+
+});
+
 </script>
-</body></html>
+
+</body>
+</html>
