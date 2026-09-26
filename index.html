@@ -114,7 +114,7 @@ Listen first, then say the word.
 <div class="controls">
 <button class="purple" onclick="nextWord()">➡️ Next</button>
 <button class="primary" onclick="copyLink()">🔗 Copy Student Link</button>
-<button class="gray" onclick="showSetup()">⚙️ Teacher Setup</button>
+<button id="teacherSetupButton" class="gray" onclick="showSetup()">⚙️ Teacher Setup</button>
 </div>
 
 <p class="tip">
@@ -589,7 +589,7 @@ window.addEventListener("load",()=>{
   if(Array.isArray(d)&&d.length){
 
     words=d;
-
+document.getElementById("teacherSetupButton").classList.add("hidden");
     showPractice();
 
     render();
