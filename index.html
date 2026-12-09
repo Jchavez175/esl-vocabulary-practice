@@ -131,6 +131,7 @@ Chrome works best. Choose <b>Allow</b> if Chrome asks for microphone access.
 
 const STORAGE_KEY="eslVocabularyLessons";
 
+
 const defaultLessons={
   "Lesson 1":[
     ["music","🎵"],
@@ -139,8 +140,25 @@ const defaultLessons={
     ["reading","📚"],
     ["recess","🛝"],
     ["art","🎨"]
+  ],
+
+  "Winter Clothing & Phrases":[
+    ["coat","🧥"],
+    ["jacket","🧥"],
+    ["sweater","🧶"],
+    ["hat","🧢"],
+    ["scarf","🧣"],
+    ["gloves","🧤"],
+    ["mittens","🧤"],
+    ["boots","🥾"],
+    ["What are you wearing?","❓"],
+    ["I am wearing a coat.","🧥"],
+    ["It is cold outside.","❄️"],
+    ["I need my hat and gloves.","🧤"],
+    ["My sweater is warm.","🧶"]
   ]
 };
+
 
 let lessons={};
 let words=[];
@@ -157,6 +175,14 @@ function loadLessons(){
   if(saved){
     try{
       lessons=JSON.parse(saved);
+      
+Object.entries(defaultLessons).forEach(([name,items])=>{
+  if(!Object.prototype.hasOwnProperty.call(lessons,name)){
+    lessons[name]=items;
+  }
+});
+saveLessons();
+
     }catch(e){
       lessons=defaultLessons;
     }
