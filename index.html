@@ -27,7 +27,14 @@ button{
 .gray{background:#edf0f4}
 .red{background:#ffe1e1}
 .controls{text-align:center}
-.picture{text-align:center;font-size:110px;margin:8px}
+.picture{
+  display:block;
+  width:100%;
+  max-width:320px;
+  height:220px;
+  object-fit:contain;
+  margin:8px auto;
+}
 .word{text-align:center;font-size:58px;font-weight:800}
 .progress{text-align:center;font-weight:700;color:#5b6573;margin:12px}
 .status{text-align:center;min-height:34px;font-size:20px;font-weight:700;margin:14px}
@@ -96,7 +103,7 @@ girl 👧
 
 <div class="progress" id="progress"></div>
 
-<div class="picture" id="picture"></div>
+<img class="picture" id="picture" alt="Vocabulary picture">
 
 <div class="word" id="word"></div>
 
@@ -132,33 +139,41 @@ Chrome works best. Choose <b>Allow</b> if Chrome asks for microphone access.
 const STORAGE_KEY="eslVocabularyLessons";
 
 
+
 const defaultLessons={
   "Lesson 1":[
-    ["music","🎵"],
-    ["math","➕"],
-    ["writing","✏️"],
-    ["reading","📚"],
-    ["recess","🛝"],
-    ["art","🎨"]
+    ["music","music"],
+    ["math","math"],
+    ["writing","writing"],
+    ["reading","reading"],
+    ["recess","recess"],
+    ["art","art"]
   ],
 
   "Winter Clothing & Phrases":[
-    ["coat","🧥"],
-    ["jacket","🧥"],
-    ["sweater","🧶"],
-    ["hat","🧢"],
-    ["scarf","🧣"],
-    ["gloves","🧤"],
-    ["mittens","🧤"],
-    ["boots","🥾"],
-    ["What are you wearing?","❓"],
-    ["I am wearing a coat.","🧥"],
-    ["It is cold outside.","❄️"],
-    ["I need my hat and gloves.","🧤"],
-    ["My sweater is warm.","🧶"]
+    ["coat","coat"],
+    ["pants","pants"],
+    ["boots","boots"],
+    ["hat","hat"],
+    ["mittens","mittens"],
+    ["sweater","sweater"],
+    ["scarf","scarf"],
+    ["winter","winter"],
+    ["It is snowing outside.","snow"],
+    ["It is sunny outside.","sun"],
+    ["It is rainy outside.","rain"],
+    ["It is cloudy outside.","cloud"],
+    ["What are you wearing?","question"],
+    ["I am wearing my hat.","hat"],
+    ["I am wearing my mittens.","mittens"], 
+    ["I am wearing my pants.","pants"],
+    ["I am wearing my coat.","coat"],
+    ["I am wearing my sweater.","sweater"],
+    ["I am wearing my scarf.","scarf"],
+    ["I am wearing my boots.","boots"],
+    ["It is winter!","winter"]
   ]
 };
-
 
 let lessons={};
 let words=[];
@@ -432,12 +447,12 @@ function showSetup(){
 }
 
 
-function render(){
+
+  
 
   document.getElementById("word").textContent=words[i][0];
 
-  document.getElementById("picture").textContent=words[i][1];
-
+document.getElementById("picture").src=words[i][2];
   document.getElementById("progress").textContent=
     `Word ${i+1} of ${words.length}`;
 
