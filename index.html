@@ -109,9 +109,7 @@ girl 👧
 
 <div class="controls">
 <button class="primary" onclick="listen()">🔊 Listen</button>
-<button class="green" onclick="speak()">🎤 Say the word</button>
-</div>
-
+<button id="speakButton" class="green" onclick="speak()">🎤 Say the word</button>
 <div class="status" id="status">
 Listen first, then say the word.
 </div>
@@ -475,18 +473,31 @@ function showSetup(){
 
   
 function render(){
+  function isSentence(){
+  return /[.!?]/.test(words[i][0]);
+}
+
+function render(){
+  const sentence = isSentence();
+
   document.getElementById("word").textContent=words[i][0];
 
-document.getElementById("picture").src =
-  new URL(words[i][2], window.location.href).href;
+  document.getElementById("picture").src =
+    new URL(words[i][2], window.location.href).href;
+
   document.getElementById("progress").textContent=
-    `Word ${i+1} of ${words.length}`;
+    `${sentence ? "Sentence" : "Word"} ${i+1} of ${words.length}`;
 
-  document.getElementById("status").textContent=
-    "Listen first, then say the word.";
+  document.getElementById("speakButton").textContent=
+    sentence ? "🎤 Repeat the sentence" : "🎤 Say the word";
 
+ document.getElementById("status").textContent=
+    sentence
+    ? "Listen first, then say the sentence."
+    : "Listen first, then say the word.";
   document.getElementById("score").textContent=
     `⭐ ${correct} correct`;
+}
 
 }
 
