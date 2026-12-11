@@ -607,11 +607,11 @@ function render(){
 
 /* ---------- SHORT VOWEL PHONICS ACTIVITY ---------- */
 const phonicsVowels=[
-  {letter:"A",sound:"ă",cue:"apple",cueEmoji:"🍎",tts:"Listen to the vowel sound in apple"},
-  {letter:"E",sound:"ĕ",cue:"egg",cueEmoji:"🥚",tts:"Listen to the vowel sound in egg"},
-  {letter:"I",sound:"ĭ",cue:"igloo",cueEmoji:"🧊",tts:"Listen to the vowel sound in igloo"},
-  {letter:"O",sound:"ŏ",cue:"octopus",cueEmoji:"🐙",tts:"Listen to the vowel sound in octopus"},
-  {letter:"U",sound:"ŭ",cue:"umbrella",cueEmoji:"☂️",tts:"Listen to the vowel sound in umbrella"}
+  {letter:"A",sound:"ă",audio:"aeh",cue:"apple",cueEmoji:"🍎"},
+  {letter:"E",sound:"ĕ",audio:"eh",cue:"egg",cueEmoji:"🥚"},
+  {letter:"I",sound:"ĭ",audio:"ih",cue:"igloo",cueEmoji:"🧊"},
+  {letter:"O",sound:"ŏ",audio:"ah",cue:"octopus",cueEmoji:"🐙"},
+  {letter:"U",sound:"ŭ",audio:"uh",cue:"umbrella",cueEmoji:"☂️"}
 ];
 const phonicsWords=[
   {word:"CAT",vowel:"A",emoji:"🐱",distractor:"DOG",distractorEmoji:"🐶"},
@@ -650,12 +650,12 @@ function renderPhonics(){
   next.textContent=phIndex===4?(phStage===3?"Finish":"Next Stage"):"Next";
   if(phStage===0){
     const v=phonicsVowels[phIndex];
-    document.getElementById("phInstruction").textContent="Listen to the short vowel sound. Then repeat it aloud.";
+    document.getElementById("phInstruction").textContent="Listen to the vowel sound twice, then the example word. Repeat the sound aloud.";
     content.innerHTML='<div class="phonics-big">'+v.letter+' '+v.sound+'</div><div class="phonics-word-image">'+v.cueEmoji+'</div><p class="phonics-instruction"> '+v.letter+' is for '+v.cue+'.</p>';
     listen.classList.remove("hidden");repeat.classList.remove("hidden");
   }else if(phStage===1){
     const v=phonicsVowels[phQuestionOrder[phIndex]];
-    document.getElementById("phInstruction").textContent="Listen to the short vowel sound. Which letter makes that sound?";
+    document.getElementById("phInstruction").textContent="Listen to the sound and choose the correct vowel.";
     const other=shufflePh(phonicsVowels.filter(x=>x.letter!==v.letter))[0];
     const choices=shufflePh([v,other]);
     content.innerHTML='<div class="phonics-options">'+choices.map(x=>'<button class="phonics-choice" onclick="phChooseVowel(\''+x.letter+'\')">'+x.letter+'<small>'+x.cueEmoji+' '+x.cue+'</small></button>').join("")+'</div>';
@@ -682,8 +682,8 @@ function phSpeak(text,rate=.72){
   speechSynthesis.speak(utterance);
 }
 function phListen(){
-  if(phStage===0){const v=phonicsVowels[phIndex];phSpeak(v.tts, .68);}
-  if(phStage===1){const v=phonicsVowels[phQuestionOrder[phIndex]];phSpeak(v.tts,.68);}
+  if(phStage===0){const v=phonicsVowels[phIndex];phSpeak(v.audio+", "+v.audio+", "+v.cue,.68);}
+  if(phStage===1){const v=phonicsVowels[phQuestionOrder[phIndex]];phSpeak(v.audio+", "+v.audio,.68);}
   if(phStage===2){phSpeak(phonicsWords[phQuestionOrder[phIndex]].word,.68);}
   if(phStage===3){phSpeak(phonicsWords[phQuestionOrder[phIndex]].word,.68);}
 }
