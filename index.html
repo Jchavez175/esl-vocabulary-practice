@@ -291,6 +291,8 @@ function loadLesson(){
   document.getElementById("lessonName").value=name;
   document.getElementById("wordInput").value=
     lessons[name].map(x=>x.join(" ")).join("\n");
+  const phonicsButton=document.getElementById("createPhonicsButton");
+  if(phonicsButton) phonicsButton.classList.toggle("hidden",name!=="Short Vowel Sounds & Word Building");
 
 }
 
