@@ -44,6 +44,24 @@ button{
 .lessonRow{display:flex;gap:8px;align-items:center}
 .lessonRow select{flex:1}
 .small{font-size:14px;padding:10px 14px}
+
+/* Short-vowel phonics activity */
+.phonics-panel{margin-top:18px;padding:20px;border:2px solid #d9e3ef;border-radius:18px;background:#fbfdff}
+.phonics-title{text-align:center;font-size:28px;font-weight:800;color:#203653}
+.phonics-instruction{text-align:center;font-size:18px;line-height:1.5;color:#4b596b}
+.phonics-big{text-align:center;font-size:76px;font-weight:800;color:#203653;margin:12px}
+.phonics-options{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:18px 0}
+.phonics-choice{min-width:112px;min-height:118px;background:#f0f4fa;border:3px solid #d5dfeb;border-radius:18px;font-size:48px}
+.phonics-choice small{display:block;font-size:15px;margin-top:5px}
+.phonics-choice:disabled{opacity:1}
+.phonics-choice.correct-choice{border-color:#29945b;background:#e4f7eb}
+.phonics-choice.wrong-choice{border-color:#d65b5b;background:#fff0f0}
+.phonics-feedback{text-align:center;min-height:34px;font-size:20px;font-weight:700;margin:14px}
+.phonics-actions{text-align:center;margin-top:14px}
+.phonics-progress{text-align:center;color:#586779;font-weight:700;margin:10px}
+.phonics-word-image{font-size:100px;text-align:center;margin:12px}
+@media(max-width:520px){.phonics-panel{padding:14px}.phonics-choice{min-width:95px;min-height:105px}}
+
 </style>
 </head>
 
@@ -76,6 +94,7 @@ button{
 <div class="controls">
 <button class="green" onclick="saveLesson()">💾 Save Lesson</button>
 <button class="primary" onclick="makeActivity()">🎤 Create Student Activity</button>
+<button id="createPhonicsButton" class="purple hidden" onclick="makePhonicsActivity()">🔤 Create Short Vowel Activity</button>
 </div>
 
 <div class="controls">
@@ -98,6 +117,22 @@ girl 👧
 
 </div>
 
+
+<div id="phonicsPractice" class="hidden phonics-panel">
+  <div class="phonics-progress" id="phProgress"></div>
+  <div class="phonics-title" id="phTitle">Short Vowel Sounds &amp; Word Building</div>
+  <p class="phonics-instruction" id="phInstruction"></p>
+  <div id="phContent"></div>
+  <div class="phonics-feedback" id="phFeedback" aria-live="polite"></div>
+  <div class="phonics-actions">
+    <button class="primary" id="phListen" onclick="phListen()">🔊 Listen</button>
+    <button class="green" id="phRepeat" onclick="phRepeat()">🎤 Repeat</button>
+    <button class="purple" id="phNext" onclick="phNext()">➡️ Next</button>
+    <button class="gray" onclick="copyLink()">🔗 Copy Student Link</button>
+    <button class="gray" onclick="showSetup()">⚙️ Teacher Setup</button>
+  </div>
+  <div class="score" id="phScore"></div>
+</div>
 
 <div id="practice" class="hidden">
 
@@ -146,6 +181,10 @@ const defaultLessons={
     ["reading","reading"],
     ["recess","recess"],
     ["art","art"]
+  ],
+
+  "Short Vowel Sounds & Word Building":[
+    ["CAT"],["PEN"],["WIG"],["POT"],["RUN"]
   ],
 
   "Winter Clothing & Phrases":[
@@ -252,6 +291,8 @@ function loadLesson(){
   document.getElementById("lessonName").value=name;
   document.getElementById("wordInput").value=
     lessons[name].map(x=>x.join(" ")).join("\n");
+  const phonicsButton=document.getElementById("createPhonicsButton");
+  if(phonicsButton) phonicsButton.classList.toggle("hidden",name!=="Short Vowel Sounds & Word Building");
 
 }
 
@@ -512,6 +553,7 @@ function showSetup(){
   document
     .getElementById("practice")
     .classList.add("hidden");
+  document.getElementById("phonicsPractice").classList.add("hidden");
 
   document
     .getElementById("setup")
@@ -560,6 +602,146 @@ function render(){
 }
 
 
+
+
+
+/* ---------- SHORT VOWEL PHONICS ACTIVITY ---------- */
+const phonicsVowels=[
+  {letter:"A",sound:"ă",audio:"aeh",cue:"apple",cueEmoji:"🍎"},
+  {letter:"E",sound:"ĕ",audio:"eh",cue:"egg",cueEmoji:"🥚"},
+  {letter:"I",sound:"ĭ",audio:"ih",cue:"igloo",cueEmoji:"🧊"},
+  {letter:"O",sound:"ŏ",audio:"ah",cue:"octopus",cueEmoji:"🐙"},
+  {letter:"U",sound:"ŭ",audio:"uh",cue:"umbrella",cueEmoji:"☂️"}
+];
+const phonicsWords=[
+  {word:"CAT",vowel:"A",emoji:"🐱",distractor:"DOG",distractorEmoji:"🐶"},
+  {word:"PEN",vowel:"E",emoji:"🖊️",distractor:"BED",distractorEmoji:"🛏️"},
+  {word:"WIG",vowel:"I",emoji:"💇",distractor:"HAT",distractorEmoji:"🎩"},
+  {word:"POT",vowel:"O",emoji:"🍲",distractor:"CUP",distractorEmoji:"🥤"},
+  {word:"RUN",vowel:"U",emoji:"🏃",distractor:"MAP",distractorEmoji:"🗺️"}
+];
+let phStage=0,phIndex=0,phScore=0,phAnswered=false,phQuestionOrder=[];
+function shufflePh(items){return [...items].sort(()=>Math.random()-.5);}
+function makePhonicsActivity(){
+  phStage=0;phIndex=0;phScore=0;phAnswered=false;
+  phQuestionOrder=shufflePh([0,1,2,3,4]);
+  location.hash="phonics=short-vowels";
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("practice").classList.add("hidden");
+  document.getElementById("phonicsPractice").classList.remove("hidden");
+  renderPhonics();
+}
+function renderPhonics(){
+  const content=document.getElementById("phContent");
+  const feedback=document.getElementById("phFeedback");
+  const listen=document.getElementById("phListen");
+  const repeat=document.getElementById("phRepeat");
+  const next=document.getElementById("phNext");
+  feedback.textContent="";
+  phAnswered=false;
+  document.getElementById("phScore").textContent="⭐ "+phScore+" correct";
+  const stages=[
+    "1 of 4 · Listen & Repeat: Short Vowel Sounds",
+    "2 of 4 · Listen & Choose: Find the Vowel",
+    "3 of 4 · Listen & Repeat: CVC Words",
+    "4 of 4 · Listen & Choose: Find the Picture"
+  ];
+  document.getElementById("phProgress").textContent=stages[phStage];
+  next.textContent=phIndex===4?(phStage===3?"Finish":"Next Stage"):"Next";
+  if(phStage===0){
+    const v=phonicsVowels[phIndex];
+    document.getElementById("phInstruction").textContent="Listen to the vowel sound twice, then the example word. Repeat the sound aloud.";
+    content.innerHTML='<div class="phonics-big">'+v.letter+' '+v.sound+'</div><div class="phonics-word-image">'+v.cueEmoji+'</div><p class="phonics-instruction"> '+v.letter+' is for '+v.cue+'.</p>';
+    listen.classList.remove("hidden");repeat.classList.remove("hidden");
+  }else if(phStage===1){
+    const v=phonicsVowels[phQuestionOrder[phIndex]];
+    document.getElementById("phInstruction").textContent="Listen to the sound and choose the correct vowel.";
+    const other=shufflePh(phonicsVowels.filter(x=>x.letter!==v.letter))[0];
+    const choices=shufflePh([v,other]);
+    content.innerHTML='<div class="phonics-options">'+choices.map(x=>'<button class="phonics-choice" onclick="phChooseVowel(\''+x.letter+'\')">'+x.letter+'<small>'+x.cueEmoji+' '+x.cue+'</small></button>').join("")+'</div>';
+    listen.classList.remove("hidden");repeat.classList.add("hidden");
+  }else if(phStage===2){
+    const w=phonicsWords[phQuestionOrder[phIndex]];
+    document.getElementById("phInstruction").textContent="Listen to the word. Then repeat the word clearly.";
+    content.innerHTML='<div class="phonics-big">'+w.word+'</div><div class="phonics-word-image">🔤</div>';
+    listen.classList.remove("hidden");repeat.classList.remove("hidden");
+  }else{
+    const w=phonicsWords[phQuestionOrder[phIndex]];
+    document.getElementById("phInstruction").textContent="Listen to the word. Choose the picture that matches.";
+    const choices=shufflePh([{word:w.word,emoji:w.emoji,correct:true},{word:w.distractor,emoji:w.distractorEmoji,correct:false}]);
+    content.innerHTML='<div class="phonics-options">'+choices.map(x=>'<button class="phonics-choice" onclick="phChoosePicture('+x.correct+')">'+x.emoji+'<small>'+x.word+'</small></button>').join("")+'</div>';
+    listen.classList.remove("hidden");repeat.classList.add("hidden");
+  }
+  if(phStage===3&&phIndex===4) next.textContent="Finish";
+}
+function phSpeak(text,rate=.72){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang="en-US";utterance.rate=rate;
+  speechSynthesis.speak(utterance);
+}
+function phListen(){
+  if(phStage===0){const v=phonicsVowels[phIndex];phSpeak(v.audio+", "+v.audio+", "+v.cue,.68);}
+  if(phStage===1){const v=phonicsVowels[phQuestionOrder[phIndex]];phSpeak(v.audio+", "+v.audio,.68);}
+  if(phStage===2){phSpeak(phonicsWords[phQuestionOrder[phIndex]].word,.68);}
+  if(phStage===3){phSpeak(phonicsWords[phQuestionOrder[phIndex]].word,.68);}
+}
+function phRepeat(){
+  if(phStage===0){
+    const v=phonicsVowels[phIndex];
+    document.getElementById("phFeedback").textContent="Your turn! Say the short "+v.letter+" sound: "+v.sound+".";
+    return;
+  }
+  if(phStage===2){
+    const w=phonicsWords[phQuestionOrder[phIndex]].word;
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){document.getElementById("phFeedback").textContent="Speech practice works best in Google Chrome. Listen and repeat aloud.";return;}
+    const r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=3;
+    document.getElementById("phFeedback").textContent="🎤 Listening... Say "+w+".";
+    r.onresult=e=>{
+      const heard=[...e.results[0]].map(x=>x.transcript.toLowerCase());
+      if(heard.some(x=>x.trim().replace(/[^a-z]/g,"")===w.toLowerCase())){
+        if(!phAnswered){phScore++;phAnswered=true;}
+        document.getElementById("phFeedback").textContent="✅ Great repeating! I heard "+w+".";
+        document.getElementById("phScore").textContent="⭐ "+phScore+" correct";
+      }else{
+        document.getElementById("phFeedback").textContent="🔄 Try again. I heard: "+e.results[0][0].transcript;
+      }
+    };
+    r.onerror=()=>document.getElementById("phFeedback").textContent="I couldn't hear that clearly. Try again.";
+    r.start();
+  }
+}
+function phChooseVowel(letter){
+  if(phAnswered)return;
+  phAnswered=true;
+  const answer=phonicsVowels[phQuestionOrder[phIndex]];
+  if(letter===answer.letter){phScore++;document.getElementById("phFeedback").textContent="✅ Correct! "+answer.letter+" says "+answer.sound+".";}
+  else document.getElementById("phFeedback").textContent="Not quite. The short "+answer.letter+" sound is "+answer.sound+".";
+  document.getElementById("phScore").textContent="⭐ "+phScore+" correct";
+}
+function phChoosePicture(correct){
+  if(phAnswered)return;
+  phAnswered=true;
+  if(correct){phScore++;document.getElementById("phFeedback").textContent="✅ That's right! Great listening!";}
+  else document.getElementById("phFeedback").textContent="Not quite. Listen again and look for the matching picture.";
+  document.getElementById("phScore").textContent="⭐ "+phScore+" correct";
+}
+function phNext(){
+  if(phStage===0||phStage===1||phStage===2||phStage===3){
+    if(phIndex<4){phIndex++;renderPhonics();return;}
+    if(phStage<3){phStage++;phIndex=0;phQuestionOrder=shufflePh([0,1,2,3,4]);renderPhonics();return;}
+    document.getElementById("phProgress").textContent="Activity complete!";
+    document.getElementById("phTitle").textContent="🎉 Wonderful work!";
+    document.getElementById("phInstruction").textContent="You finished all four short-vowel activities.";
+    document.getElementById("phContent").innerHTML='<div class="phonics-big">A E I O U</div><p class="phonics-instruction">You practiced short vowel sounds and CVC words!</p>';
+    document.getElementById("phFeedback").textContent="Your score: "+phScore;
+    document.getElementById("phListen").classList.add("hidden");
+    document.getElementById("phRepeat").classList.add("hidden");
+    document.getElementById("phNext").classList.add("hidden");
+  }
+}
 
 
 /* ---------- LISTEN ---------- */
@@ -715,6 +897,11 @@ function copyLink(){
 window.addEventListener("load",()=>{
 
   loadLessons();
+
+  if(location.hash.includes("phonics=short-vowels")){
+    makePhonicsActivity();
+    return;
+  }
 
   let m=
     location.hash.match(/words=([^&]+)/);
