@@ -375,13 +375,13 @@ function parseInput(){
       if(!image){
         const key=word.toLowerCase().replace(/[.!?]/g,"").replace(/\s+/g," ").trim();
         const sentenceImages={
-          "what are you wearing":"images/what-are-you-wearing.svg",
-          "i am wearing a coat":"images/child-wearing-coat.svg",
-          "i am wearing my coat":"images/child-wearing-coat.svg",
-          "it is cold outside":"images/child-cold-outside.svg",
-          "i need my hat and mittens":"images/hat-and-mittens.svg",
-          "i need my hat and gloves":"images/hat-and-mittens.svg",
-          "my sweater is warm":"images/warm-sweater.svg"
+          "what are you wearing":"images/sentence-what-are-you-wearing.png",
+          "i am wearing a coat":"images/sentence-i-am-wearing-a-coat.png",
+          "i am wearing my coat":"images/sentence-i-am-wearing-a-coat.png",
+          "it is cold outside":"images/sentence-it-is-cold-outside.png",
+          "i need my hat and mittens":"images/sentence-hat-and-mittens.png",
+          "i need my hat and gloves":"images/sentence-hat-and-mittens.png",
+          "my sweater is warm":"images/sentence-my-sweater-is-warm.png"
         };
         image=sentenceImages[key] || "";
       }
