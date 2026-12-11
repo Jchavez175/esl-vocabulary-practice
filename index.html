@@ -330,68 +330,87 @@ function deleteLesson(){
 
 function parseInput(){
 
-  return document
-    .getElementById("wordInput")
-    .value
+  const imageForText = {
+    "coat":"images/coat.png",
+    "pants":"images/pants.png",
+    "boots":"images/boots.png",
+    "hat":"images/hat.png",
+    "mittens":"images/mittens.png",
+    "sweater":"images/sweater.png",
+    "scarf":"images/scarf.png",
+    "winter":"images/winter.png",
+    "it is snowing outside":"images/weather-snow.jpg",
+    "it is sunny outside":"images/weather-sun.jpg",
+    "it is rainy outside":"images/weather-rain.jpg",
+    "it is cloudy outside":"images/weather-cloudy.jpg",
+    "what are you wearing":"images/what-are-you-wearing.svg",
+    "i am wearing a coat":"images/child-wearing-coat.svg",
+    "i am wearing my coat":"images/child-wearing-coat.svg",
+    "it is cold outside":"images/child-cold-outside.svg",
+    "i need my hat and mittens":"images/hat-and-mittens.svg",
+    "my sweater is warm":"images/warm-sweater.svg"
+  };
+
+  const imageLabels = new Set([
+    "question","snow","sun","rain","cloud","coat","pants","boots",
+    "hat","mittens","sweater","scarf","winter","gloves"
+  ]);
+
+  return document.getElementById("wordInput").value
     .split(/\n/)
-    .map(x=>x.trim())
+    .map(line=>line.trim())
     .filter(Boolean)
     .map(line=>{
 
       let parts=line.split(/\s+/);
-
-      let imageIndex=parts.findIndex(part =>
+      let image="";
+      const imageIndex=parts.findIndex(part =>
         /^images\/.+\.(png|jpg|jpeg|webp|svg)$/i.test(part)
       );
-
-      let image="";
 
       if(imageIndex>=0){
         image=parts.splice(imageIndex,1)[0];
       }
 
-      let last=parts[parts.length-1];
+      // Remove old decorative labels such as "question" or "snow"
+      // when they were typed after a complete sentence.
+      while(parts.length>=2){
+        const lastTwo=parts.slice(-2).join(" ").toLowerCase();
+        if(lastTwo==="open book"){
+          parts.splice(-2,2);
+          continue;
+        }
+        const last=parts[parts.length-1];
+        const previous=parts[parts.length-2];
+        if(imageLabels.has(last.toLowerCase()) && /[.!?]$/.test(previous)){
+          parts.pop();
+          continue;
+        }
+        break;
+      }
 
-      let emoji=/[^\u0000-\u007F]/.test(last)
-        ?last
-        :"📖";
-
-      if(emoji!=="📖"){
+      // Keep a real emoji if one was entered, but never invent a book emoji.
+      let emoji="";
+      const last=parts[parts.length-1] || "";
+      if(/[^\u0000-\u007F]/.test(last)){
+        emoji=last;
         parts.pop();
       }
 
-      if(
-        image &&
-        parts.length===2 &&
-        parts[0].toLowerCase()===parts[1].toLowerCase()
-      ){
+      if(image && parts.length===2 &&
+         parts[0].toLowerCase()===parts[1].toLowerCase()){
         parts.pop();
       }
 
-      let word=parts.join(" ");
+      const word=parts.join(" ").trim();
+      const key=word.toLowerCase().replace(/[.!?]/g,"").replace(/\s+/g," ").trim();
 
-      // Supply a purpose-made illustration when a sentence has no
-      // image path in the teacher's lesson text.
       if(!image){
-        const key=word.toLowerCase().replace(/[.!?]/g,"").replace(/\s+/g," ").trim();
-        const sentenceImages={
-          "what are you wearing":"images/sentence-what-are-you-wearing.png",
-          "i am wearing a coat":"images/sentence-i-am-wearing-a-coat.png",
-          "i am wearing my coat":"images/sentence-i-am-wearing-a-coat.png",
-          "it is cold outside":"images/sentence-it-is-cold-outside.png",
-          "i need my hat and mittens":"images/sentence-hat-and-mittens.png",
-          "i need my hat and gloves":"images/sentence-hat-and-mittens.png",
-          "my sweater is warm":"images/sentence-my-sweater-is-warm.png"
-        };
-        image=sentenceImages[key] || "";
+        image=imageForText[key] || "";
       }
 
-      return image
-        ?[word,emoji,image]
-        :[word,emoji];
-
+      return image ? [word,emoji,image] : [word,emoji];
     });
-
 }
 
 
