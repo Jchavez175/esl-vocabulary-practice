@@ -214,9 +214,10 @@ function saveLessons(){
 }
 
 
-function populateLessons(){
+function populateLessons(preferredName){
 
   const select=document.getElementById("lessonSelect");
+  const currentName=preferredName || select.value;
 
   select.innerHTML="";
 
@@ -232,7 +233,7 @@ function populateLessons(){
   });
 
   if(select.options.length>0){
-    select.selectedIndex=0;
+    select.value=lessons[currentName] ? currentName : select.options[0].value;
     loadLesson();
   }
 
@@ -241,12 +242,14 @@ function populateLessons(){
 
 function loadLesson(){
 
-  const name=document.getElementById("lessonSelect").value;
+  const select=document.getElementById("lessonSelect");
+  const name=select.value;
 
   if(!name || !lessons[name]) return;
 
+  // The selected lesson controls both fields. Never leave an old lesson
+  // name or word list visible after changing the dropdown.
   document.getElementById("lessonName").value=name;
-
   document.getElementById("wordInput").value=
     lessons[name].map(x=>x.join(" ")).join("\n");
 
@@ -281,10 +284,19 @@ function newLesson(){
 
 function saveLesson(){
 
-  let name=document.getElementById("lessonName").value.trim();
+  const select=document.getElementById("lessonSelect");
+  const selectedName=select.value;
+  const enteredName=document.getElementById("lessonName").value.trim();
 
-  if(!name){
-    alert("Please enter a lesson name.");
+  if(!selectedName || !lessons[selectedName]){
+    alert("Please choose a lesson first.");
+    return;
+  }
+
+  // Protect another lesson if the dropdown and editor ever get out of sync.
+  if(enteredName!==selectedName){
+    loadLesson();
+    alert("The lesson selector and editor did not match, so I reloaded "+selectedName+". Please review it and click Save Lesson again.");
     return;
   }
 
@@ -295,15 +307,11 @@ function saveLesson(){
     return;
   }
 
-  lessons[name]=parsed;
-
+  lessons[selectedName]=parsed;
   saveLessons();
+  populateLessons(selectedName);
 
-  populateLessons();
-
-  document.getElementById("lessonSelect").value=name;
-
-  alert("✅ "+name+" has been saved!");
+  alert("✅ "+selectedName+" has been saved!");
 
 }
 
