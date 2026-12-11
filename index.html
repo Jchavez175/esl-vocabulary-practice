@@ -329,6 +329,7 @@ function deleteLesson(){
 
 /* ---------- WORD LIST ---------- */
 
+
 function parseInput(){
 
   return document
@@ -340,21 +341,45 @@ function parseInput(){
     .map(line=>{
 
       let parts=line.split(/\s+/);
+
+      let imageIndex=parts.findIndex(part =>
+        /^images\/.+\.(png|jpg|jpeg|webp)$/i.test(part)
+      );
+
+      let image="";
+
+      if(imageIndex>=0){
+        image=parts.splice(imageIndex,1)[0];
+      }
+
       let last=parts[parts.length-1];
 
       let emoji=/[^\u0000-\u007F]/.test(last)
         ?last
         :"📖";
 
-      let word=emoji!=="📖"
-        ?parts.slice(0,-1).join(" ")
-        :line;
+      if(emoji!=="📖"){
+        parts.pop();
+      }
 
-      return [word,emoji];
+      if(
+        image &&
+        parts.length===2 &&
+        parts[0].toLowerCase()===parts[1].toLowerCase()
+      ){
+        parts.pop();
+      }
+
+      let word=parts.join(" ");
+
+      return image
+        ?[word,emoji,image]
+        :[word,emoji];
 
     });
 
 }
+
 
 
 /* ---------- STUDENT ACTIVITY ---------- */
