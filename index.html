@@ -420,9 +420,9 @@ function parseInput(){
       const word=parts.join(" ").trim();
       const key=word.toLowerCase().replace(/[.!?]/g,"").replace(/\s+/g," ").trim();
 
-      if(!image){
-        image=imageForText[key] || "";
-      }
+      // Prefer the sentence-specific image mapping even when an older
+      // generic image path is still saved in the lesson text.
+      image=imageForText[key] || image || "";
 
       return image ? [word,emoji,image] : [word,emoji];
     });
