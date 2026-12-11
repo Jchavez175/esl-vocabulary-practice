@@ -371,6 +371,10 @@ function parseInput(){
     .map(line=>{
 
       let parts=line.split(/\s+/);
+      // Strip every legacy open-book marker, not just the last one.
+      // Older saved lesson lines may contain one or more 📖 tokens.
+      parts=parts.filter(part=>part!=="📖");
+
       let image="";
       const imageIndex=parts.findIndex(part =>
         /^images\/.+\.(png|jpg|jpeg|webp|svg)$/i.test(part)
