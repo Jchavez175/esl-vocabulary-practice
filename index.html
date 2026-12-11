@@ -452,7 +452,8 @@ function showSetup(){
 function render(){
   document.getElementById("word").textContent=words[i][0];
 
-document.getElementById("picture").src=words[i][2];
+document.getElementById("picture").src =
+  new URL(words[i][2], window.location.href).href;
   document.getElementById("progress").textContent=
     `Word ${i+1} of ${words.length}`;
 
