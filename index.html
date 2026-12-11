@@ -607,18 +607,18 @@ function render(){
 
 /* ---------- SHORT VOWEL PHONICS ACTIVITY ---------- */
 const phonicsVowels=[
-  {letter:"A",sound:"ă",cue:"apple",cueEmoji:"🍎",tts:"Short a, as in apple"},
-  {letter:"E",sound:"ĕ",cue:"elephant",cueEmoji:"🐘",tts:"Short e, as in egg"},
-  {letter:"I",sound:"ĭ",cue:"igloo",cueEmoji:"🧊",tts:"Short i, as in igloo"},
-  {letter:"O",sound:"ŏ",cue:"octopus",cueEmoji:"🐙",tts:"Short o, as in octopus"},
-  {letter:"U",sound:"ŭ",cue:"umbrella",cueEmoji:"☂️",tts:"Short u, as in umbrella"}
+  {letter:"A",sound:"ă",cue:"apple",cueEmoji:"🍎",tts:"Listen to the vowel sound in apple"},
+  {letter:"E",sound:"ĕ",cue:"elephant",cueEmoji:"🐘",tts:"Listen to the vowel sound in egg"},
+  {letter:"I",sound:"ĭ",cue:"igloo",cueEmoji:"🧊",tts:"Listen to the vowel sound in igloo"},
+  {letter:"O",sound:"ŏ",cue:"octopus",cueEmoji:"🐙",tts:"Listen to the vowel sound in octopus"},
+  {letter:"U",sound:"ŭ",cue:"umbrella",cueEmoji:"☂️",tts:"Listen to the vowel sound in umbrella"}
 ];
 const phonicsWords=[
   {word:"CAT",vowel:"A",emoji:"🐱",distractor:"DOG",distractorEmoji:"🐶"},
   {word:"PEN",vowel:"E",emoji:"🖊️",distractor:"BED",distractorEmoji:"🛏️"},
   {word:"WIG",vowel:"I",emoji:"💇",distractor:"HAT",distractorEmoji:"🎩"},
   {word:"POT",vowel:"O",emoji:"🍲",distractor:"CUP",distractorEmoji:"🥤"},
-  {word:"RUN",vowel:"U",emoji:"🏃",distractor:"SUN",distractorEmoji:"☀️"}
+  {word:"RUN",vowel:"U",emoji:"🏃",distractor:"MAP",distractorEmoji:"🗺️"}
 ];
 let phStage=0,phIndex=0,phScore=0,phAnswered=false,phQuestionOrder=[];
 function shufflePh(items){return [...items].sort(()=>Math.random()-.5);}
@@ -656,7 +656,7 @@ function renderPhonics(){
   }else if(phStage===1){
     const v=phonicsVowels[phQuestionOrder[phIndex]];
     document.getElementById("phInstruction").textContent="Listen to the short vowel sound. Which letter makes that sound?";
-    const other=phonicsVowels.find(x=>x.letter!==v.letter);
+    const other=shufflePh(phonicsVowels.filter(x=>x.letter!==v.letter))[0];
     const choices=shufflePh([v,other]);
     content.innerHTML='<div class="phonics-options">'+choices.map(x=>'<button class="phonics-choice" onclick="phChooseVowel(\''+x.letter+'\')">'+x.letter+'<small>'+x.cueEmoji+' '+x.cue+'</small></button>').join("")+'</div>';
     listen.classList.remove("hidden");repeat.classList.add("hidden");
