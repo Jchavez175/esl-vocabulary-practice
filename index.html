@@ -397,10 +397,13 @@ function parseInput(){
         break;
       }
 
-      // Keep a real emoji if one was entered, but never invent a book emoji.
+      // Remove the old open-book decoration from vocabulary entries.
+      // Preserve meaningful picture emojis that teachers intentionally enter.
       let emoji="";
       const last=parts[parts.length-1] || "";
-      if(/[^\u0000-\u007F]/.test(last)){
+      if(last.includes("📖")){
+        parts.pop();
+      }else if(/[^\u0000-\u007F]/.test(last)){
         emoji=last;
         parts.pop();
       }
